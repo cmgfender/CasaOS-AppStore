@@ -1,0 +1,89 @@
+name: factrack
+services:
+  factrack:
+    image: ghcr.io/cmgfender/factrack-server:0.8.0
+    container_name: factrack
+    deploy:
+      resources:
+        reservations:
+          memory: 256M
+    network_mode: bridge
+    environment:
+      PUID: $PUID
+      PGID: $PGID
+      TZ: $TZ
+    ports:
+      - target: 8642
+        published: "8642"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+      - type: bind
+        source: /DATA/Media
+        target: /media
+    x-casaos:
+      envs:
+        - container: PUID
+          description:
+            en_US: The user Factrack runs as. It needs write access to your media.
+        - container: PGID
+          description:
+            en_US: The group Factrack runs as.
+        - container: TZ
+          description:
+            en_US: Time zone for scheduled checks.
+      ports:
+        - container: "8642"
+          description:
+            en_US: Web page and player API
+      volumes:
+        - container: /config
+          description:
+            en_US: Settings, your own facts and a cache. Back this folder up.
+        - container: /media
+          description:
+            en_US: The folder Plex, Jellyfin or Emby plays from. Factrack writes a small subtitle file next to each video.
+x-casaos:
+  id: com.charleschuckcharlie.factrack
+  architectures:
+    - amd64
+    - arm64
+  main: factrack
+  author: cmgfender
+  developer: cmgfender
+  category: Media
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Factrack/icon.png
+  thumbnail: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Factrack/thumbnail.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Factrack/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Factrack/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Factrack/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Factrack/screenshot-4.png
+  title:
+    en_US: Factrack
+  tagline:
+    en_US: Trivia for the movies and shows you own
+  description:
+    en_US: |-
+      Factrack shows facts at the moment they happen in a movie or show: a hidden cameo, how a stunt was filmed, a continuity mistake. It adds a small subtitle file next to each video, so the facts play in Plex, Jellyfin or Emby. Your videos are not changed.
+
+      Show facts on their own, together with the dialogue, or on your phone while the TV stays clear. Open a fact to see its source. Spoilers can be hidden for a first watch.
+
+      Community facts are free. Drafting new facts with an AI provider is optional and uses your own paid key. Plex is recommended. Jellyfin, Emby and plain folders are experimental.
+  tips:
+    before_install:
+      en_US: Factrack looks in /DATA/Media, which it sees as /media. If your movies and shows are elsewhere, change that folder before you install. Open Factrack after installing and set a password in the setup. Until you do, anyone on your network can change its settings.
+  index: /
+  port_map: "8642"
+  scheme: http
+  version: "0.8.0"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: First release in this store.
+  website: https://charleschuckcharlie.com/factrack/server
+  repo: https://github.com/cmgfender/factrack-server
+  support: https://github.com/cmgfender/factrack-server/issues
+  docs: https://github.com/cmgfender/factrack-server/blob/main/docs/FIRST-RUN.md
